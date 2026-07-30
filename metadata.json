@@ -1,0 +1,6 @@
+{
+  "name": "Diapers Kilo",
+  "description": "Interactive and mobile-responsive BSC decentralized application simulation featuring gamified yield emissions, LP fueling, and idle wallet audits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

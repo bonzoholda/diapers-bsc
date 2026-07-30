@@ -1,0 +1,463 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@300..1000&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+}
+
+/* Base modifications for the vibrant medium blueish backdrop */
+body {
+  font-family: 'Fredoka', 'Nunito', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  background-color: #1A2E8B; /* Medium Royal Sky Blue */
+  color: #1E293B;
+}
+
+/* Atmospheric floating glowing orb animation keyframes */
+@keyframes orb-float-1 {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+  }
+  33% {
+    transform: translateY(-45px) translateX(30px) scale(1.08);
+  }
+  66% {
+    transform: translateY(25px) translateX(-25px) scale(0.95);
+  }
+}
+
+@keyframes orb-float-2 {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+  }
+  33% {
+    transform: translateY(35px) translateX(-35px) scale(1.06);
+  }
+  66% {
+    transform: translateY(-30px) translateX(20px) scale(0.92);
+  }
+}
+
+@keyframes orb-float-3 {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-50px) translateX(35px) scale(1.12);
+  }
+}
+
+.animate-orb-float-1 {
+  animation: orb-float-1 15s ease-in-out infinite;
+}
+
+.animate-orb-float-2 {
+  animation: orb-float-2 18s ease-in-out infinite;
+}
+
+.animate-orb-float-3 {
+  animation: orb-float-3 20s ease-in-out infinite;
+}
+
+/* Smooth background float and baby bubble animation keyframes */
+@keyframes float-bubble-1 {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-40px) translateX(20px) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes float-bubble-2 {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) scale(1.05);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(30px) translateX(-30px) scale(0.9);
+    opacity: 0.7;
+  }
+}
+
+/* Vibrating/shaking animation for blowout warning card */
+@keyframes shake-vibe {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-2deg) scale(1.02); }
+  40% { transform: rotate(2deg) scale(1.02); }
+  60% { transform: rotate(-1deg) scale(1.01); }
+  80% { transform: rotate(1deg) scale(1.01); }
+}
+
+/* Spinning bubble animation for button hovers */
+@keyframes spin-bubble {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.animate-float-bubble-1 {
+  animation: float-bubble-1 12s ease-in-out infinite;
+}
+
+.animate-float-bubble-2 {
+  animation: float-bubble-2 16s ease-in-out infinite;
+}
+
+.animate-shake-vibe:hover {
+  animation: shake-vibe 0.4s ease-in-out infinite;
+}
+
+.hover-spin-bubble:hover .bubble-icon {
+  animation: spin-bubble 1s ease-out;
+}
+
+/* --- CLAYMORPHIC & JUICY CANDY-POP 3D VISUAL SYSTEM --- */
+
+/* Bubblegum 3D text style */
+.bubblegum-text {
+  font-family: 'Fredoka', cursive;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 
+    -2px -2px 0px #1E293B,
+     2px -2px 0px #1E293B,
+    -2px  2px 0px #1E293B,
+     2px  2px 0px #1E293B,
+     4px  4px 0px #FF4081,
+     6px  6px 12px rgba(30,41,59,0.35);
+}
+
+.bubblegum-text-blue {
+  font-family: 'Fredoka', cursive;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 
+    -2px -2px 0px #1E293B,
+     2px -2px 0px #1E293B,
+    -2px  2px 0px #1E293B,
+     2px  2px 0px #1E293B,
+     4px  4px 0px #0084FF,
+     6px  6px 12px rgba(30,41,59,0.35);
+}
+
+.bubblegum-text-amber {
+  font-family: 'Fredoka', cursive;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 
+    -2px -2px 0px #1E293B,
+     2px -2px 0px #1E293B,
+    -2px  2px 0px #1E293B,
+     2px  2px 0px #1E293B,
+     4px  4px 0px #F59E0B,
+     6px  6px 12px rgba(30,41,59,0.35);
+}
+
+/* Beautiful Jellymorphic & Claymorphic soft 3D translucent containers with glossy bevel borders & squishy drop shadows */
+.clay-card-peach {
+  background: rgba(255, 240, 245, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clay-card-blue {
+  background: rgba(240, 247, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clay-card-cream {
+  background: rgba(255, 253, 245, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clay-card-green {
+  background: rgba(240, 253, 244, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clay-card-purple {
+  background: rgba(249, 245, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clay-card-yellow {
+  background: rgba(254, 252, 232, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.9);
+  border-left: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.08);
+  border-right: 2px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  border-radius: 36px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Recessed inset inputs - gives standard "pressed-in" look like dynamic puzzle holes */
+.inset-recessed {
+  box-shadow: 
+    inset 0 4px 8px rgba(30, 41, 59, 0.12),
+    inset 0 1px 3px rgba(30, 41, 59, 0.06),
+    0 2px 2px rgba(255, 255, 255, 0.9);
+  background: #F8FAFC;
+  border: 3px solid #E2E8F0;
+}
+
+/* Candy Button Base - Jelly, pressable feel with thick glossy 3D bottom-bevel */
+.candy-btn-pink {
+  background: linear-gradient(180deg, #FF6EA7 0%, #FF3382 100%);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 6px 0px #C2185B,
+    0 10px 16px rgba(194, 24, 91, 0.25);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 900;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+.candy-btn-pink:hover {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 4px 0px #C2185B,
+    0 6px 10px rgba(194, 24, 91, 0.25);
+}
+.candy-btn-pink:active {
+  transform: translateY(6px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 0px 0px #C2185B,
+    0 2px 4px rgba(194, 24, 91, 0.1);
+}
+
+.candy-btn-green {
+  background: linear-gradient(180deg, #4DFF9C 0%, #00CC5F 100%);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 6px 0px #00803B,
+    0 10px 16px rgba(0, 128, 59, 0.25);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 900;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+.candy-btn-green:hover {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 4px 0px #00803B,
+    0 6px 10px rgba(0, 128, 59, 0.25);
+}
+.candy-btn-green:active {
+  transform: translateY(6px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 0px 0px #00803B,
+    0 2px 4px rgba(0, 128, 59, 0.1);
+}
+
+.candy-btn-blue {
+  background: linear-gradient(180deg, #66BFFF 0%, #0088FF 100%);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 6px 0px #0056B3,
+    0 10px 16px rgba(0, 86, 179, 0.25);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 900;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+.candy-btn-blue:hover {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 4px 0px #0056B3,
+    0 6px 10px rgba(0, 86, 179, 0.25);
+}
+.candy-btn-blue:active {
+  transform: translateY(6px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 0px 0px #0056B3,
+    0 2px 4px rgba(0, 86, 179, 0.1);
+}
+
+.candy-btn-yellow {
+  background: linear-gradient(180deg, #FFF394 0%, #FFD633 100%);
+  border: 3px solid #FFFFFF;
+  color: #7A5C00;
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.55),
+    0 6px 0px #A38400,
+    0 10px 16px rgba(163, 132, 0, 0.2);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 900;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+.candy-btn-yellow:hover {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.55),
+    0 4px 0px #A38400,
+    0 6px 10px rgba(163, 132, 0, 0.2);
+}
+.candy-btn-yellow:active {
+  transform: translateY(6px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 0px 0px #A38400,
+    0 2px 4px rgba(163, 132, 0, 0.1);
+}
+
+.candy-btn-purple {
+  background: linear-gradient(180deg, #CDA4FF 0%, #9047FF 100%);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 6px 0px #5E1EC2,
+    0 10px 16px rgba(94, 30, 194, 0.25);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 900;
+  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+.candy-btn-purple:hover {
+  transform: translateY(2px);
+  box-shadow: 
+    inset 0 4px 6px rgba(255, 255, 255, 0.45),
+    0 4px 0px #5E1EC2,
+    0 6px 10px rgba(94, 30, 194, 0.25);
+}
+.candy-btn-purple:active {
+  transform: translateY(6px);
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 0px 0px #5E1EC2,
+    0 2px 4px rgba(94, 30, 194, 0.1);
+}
+
+/* Playful Baby Glassmorphism - Light, airy, clean */
+.baby-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 30px -10px rgba(148, 163, 184, 0.12), 0 1px 3px rgba(148, 163, 184, 0.05);
+}
+
+.baby-panel-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.baby-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -15px rgba(244, 63, 94, 0.1), 0 4px 12px rgba(148, 163, 184, 0.08);
+  border-color: rgba(251, 113, 133, 0.3); /* Rosy baby pink hover accent */
+}
+
+/* Warm Baby Diaper Card */
+.baby-card-yellow {
+  background: rgba(254, 243, 199, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px dashed rgba(245, 158, 11, 0.25);
+  box-shadow: 0 8px 24px -10px rgba(245, 158, 11, 0.08);
+}
+
+/* Soft Cloud Shadow for premium airy feel */
+.cloud-shadow {
+  box-shadow: 0 20px 50px -12px rgba(148, 163, 184, 0.15);
+}
+
+/* Playful Gamified Baby Animations */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.05); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pop-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-wiggle {
+  animation: wiggle 1.5s ease-in-out infinite;
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 2.5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-pop-pulse {
+  animation: pop-pulse 2s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 3s ease-in-out infinite;
+}
+
