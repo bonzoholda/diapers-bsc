@@ -768,13 +768,34 @@ export function App() {
 
         {/* Footer */}
         <footer className="pt-8 border-t-2 border-white/20 text-center text-xs text-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+          <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly text Summary" />
           <div className="flex items-center gap-2 text-rose-300 font-sans font-black uppercase tracking-wide">
             <ShieldAlert className="w-4 h-4 shrink-0 text-rose-300 animate-pulse" />
             <span>Not financial advice. Memes contain extreme variance. Participation is purely gamified.</span>
           </div>
-          <p className="font-sans text-slate-200 font-black">
-            Diapers Kilo © 2026 • Deployments: Polygon & BSC Mainnet
-          </p>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-sans font-black">
+            <span className="text-slate-200">Diapers Kilo © 2026 • Deployments: Polygon & BSC Mainnet</span>
+            <div className="flex items-center gap-2">
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="bg-white/10 hover:bg-white/20 text-amber-200 border border-white/30 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide transition-all inline-flex items-center gap-1 shadow-xs"
+                title="AI & LLM Documentation Summary"
+              >
+                📄 llms.txt
+              </a>
+              <a
+                href="/llms-full.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="bg-white/10 hover:bg-white/20 text-sky-200 border border-white/30 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide transition-all inline-flex items-center gap-1 shadow-xs"
+                title="Full LLM Protocol Specification"
+              >
+                📜 llms-full.txt
+              </a>
+            </div>
+          </div>
         </footer>
         
       </div>

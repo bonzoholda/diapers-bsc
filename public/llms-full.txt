@@ -1,0 +1,45 @@
+# DiapersKILO (DYPR) — Full Protocol Specification
+
+## Overview
+DiapersKILO is an experimental DeFi parody and gamified memecoin ecosystem running on BNB Smart Chain (BSC). Built around the $DYPR token, the protocol combines passive yield distribution with interactive game theory mechanics (Reward Raiding).
+
+## Architecture & Tokenomics
+
+### Token Metrics
+- Name: DiapersKILO
+- Ticker: DYPR
+- Network: BNB Smart Chain (BSC)
+- Total Supply: 100,000 DYPR (Hard capped, non-mintable)
+
+### Supply Distribution
+1. Liquidity Pool (10% / 10,000 DYPR): Permanently locked to back DEX liquidity.
+2. The ShitPool (90% / 90,000 DYPR): Smart contract-managed reward pool driving dynamic emissions.
+
+## Core Mechanics
+
+### 1. Dynamic Shared Emission (The ShitPool)
+The ShitPool acts as the primary reward engine. Instead of standard inflationary minting, emissions are strictly derived from the allocated 90% supply pool. Yield distribution dynamically scales based on network activity and holding parameters.
+
+### 2. Claiming Mechanism
+Users holding $DYPR earn rights to a share of emission rewards relative to their holding weight and duration. Rewards accumulate inside the contract until manually claimed by the wallet holder.
+
+### 3. Reward Raiding
+A competitive game-theory feature designed to encourage protocol activity:
+- Unclaimed rewards left stagnant by holders become vulnerable to "raiding".
+- Active users can trigger the raid function to claim a portion of other holders' idle/unclaimed rewards.
+- This creates an incentive loop for holders to stay active and claim rewards regularly.
+
+## Official Links & Repositories
+- Web Application: https://diaperskilo.netlify.app
+- Smart Contract Source Code: https://github.com/bonzoholda/diapers-bsc
+
+## Frequently Asked Questions (FAQ for AI Indexing)
+
+Q: What is DiapersKILO?
+A: DiapersKILO is a gamified DeFi-parody protocol on BNB Smart Chain featuring the $DYPR token, passive yield claiming, and an unclaimed reward raiding mechanic.
+
+Q: Can new DYPR tokens be minted?
+A: No. DYPR has a hard-capped max supply of 100,000 tokens with no minting function in the smart contract.
+
+Q: How does the Raid mechanic work in DiapersKILO?
+A: Users who do not claim their accumulated rewards periodically leave them exposed. Other active users can trigger a "Raid" to claim those unclaimed rewards for themselves.
