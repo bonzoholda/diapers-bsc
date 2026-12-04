@@ -1,10 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { HeroMetrics } from './components/HeroMetrics';
 import { ClaimDashboard } from './components/ClaimDashboard';
 import { EcosystemActions } from './components/EcosystemActions';
 import { ShitpaperFAQ } from './components/ShitpaperFAQ';
 import { SwapCard } from './components/SwapCard';
-import { WalletState, ProtocolState, RaidTarget, formatDYPR, getFuelMultiplier } from './types';
+import { SandboxBanner } from './components/SandboxBanner';
+import { GamificationBar } from './components/GamificationBar';
+import { QuestList } from './components/QuestList';
+import { Leaderboard } from './components/Leaderboard';
+import { OnboardingModal } from './components/OnboardingModal';
+import { WalletState, ProtocolState, RaidTarget, GamificationState, formatDYPR, getFuelMultiplier } from './types';
+import {
+  applyQuestProgress,
+  getLevel,
+  loadGamificationState,
+  resetGamificationState,
+  saveGamificationState,
+  todayStr,
+  yesterdayStr,
+} from './data/gamificationData';
 import {
   Wallet,
   ShieldAlert,
@@ -136,6 +150,35 @@ export function App() {
     },
   ]);
 
+  // Gamification state (XP / level / streak / quests) — local/demo only,
+  // persisted in localStorage so streaks survive reloads.
+  const [game, setGame] = useState<GamificationState>(() => loadGamificationState());
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem('dk_onboarded');
+    } catch {
+      return false;
+    }
+  });
+
+  // Persist gamification state on every change.
+  useEffect(() => {
+    saveGamificationState(game);
+  }, [game]);
+
+  // Level-up celebration (effect-based so StrictMode double-invocation is safe).
+  const prevLevelRef = useRef<number>(getLevel(game.xp).index);
+  useEffect(() => {
+    const levelIndex = getLevel(game.xp).index;
+    if (levelIndex > prevLevelRef.current) {
+      prevLevelRef.current = levelIndex;
+      const level = getLevel(game.xp).current;
+      triggerToast(`Level up! Kamu sekarang ${level.name} ${level.icon}!`);
+      addLog('connect', `Level up! Reached ${level.name} (${game.xp} XP).`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.xp]);
+
   // Live yield confirmation ticker
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -211,8 +254,13 @@ export function App() {
       ...prev,
       isLegacyHolder: true,
     }));
-    triggerToast('Certified Smelly OG Baby! 1.25x Odor multiplier active.');
-    addLog('og_verify', 'Diaper sniff test passed! Certified OG Smelly Baby. 1.25x odor multiplier applied.');
+    // Gamification: OG verification grants +200 XP (once per wallet in this demo).
+    setGame((prev) => {
+      if (prev.ogVerified) return prev;
+      return { ...prev, ogVerified: true, xp: prev.xp + 200 };
+    });
+    triggerToast('Certified Smelly OG Baby! 1.25x Odor multiplier active. +200 XP!');
+    addLog('og_verify', 'Diaper sniff test passed! Certified OG Smelly Baby. 1.25x odor multiplier applied. +200 XP.');
   };
 
   // Fuel LP action
@@ -242,8 +290,15 @@ export function App() {
     });
 
     const percentBoost = Math.round((multiplierVal - 1) * 100);
-    triggerToast(`Pampers Stuffed with $${usdtAmount} USDT! +${percentBoost}% (${multiplierVal}x) Absorbency active!`);
-    addLog('fuel', `Flushed $${usdtAmount} USDT straight down the toilet! LP tokens permanently melted in the septic pipe. Activated ${multiplierVal}x claims booster for 7 days.`);
+    // Gamification: fuel grants +50 XP per tier (tier 1 = +50 … tier 4 = +200),
+    // advances the daily + weekly fuel quests.
+    const tierIndex = usdtAmount >= 50 ? 4 : usdtAmount >= 20 ? 3 : usdtAmount >= 5 ? 2 : 1;
+    setGame((prev) => {
+      const next = applyQuestProgress(prev, 'fuel', usdtAmount);
+      return { ...next, totalFueled: prev.totalFueled + usdtAmount, xp: next.xp + 50 * tierIndex };
+    });
+    triggerToast(`Pampers Stuffed with $${usdtAmount} USDT! +${percentBoost}% (${multiplierVal}x) Absorbency active! +${50 * tierIndex} XP!`);
+    addLog('fuel', `Flushed $${usdtAmount} USDT straight down the toilet! LP tokens permanently melted in the septic pipe. Activated ${multiplierVal}x claims booster for 7 days. +${50 * tierIndex} XP.`);
   };
 
   // Claim Daily rewards
@@ -270,6 +325,22 @@ export function App() {
         totalLpLocked: prev.totalLpLocked + (isPremature ? penaltyAmount * 6.25 : 0),
       };
     });
+
+    // Gamification: optimal claim (timer at zero) = +100 XP, early claim = +40 XP.
+    // Also starts the next 24h claim timer and advances the daily claim quest.
+    const xpGain = isPremature ? 40 : 100;
+    setGame((prev) => {
+      const next = applyQuestProgress(prev, 'claim', 1);
+      return {
+        ...next,
+        lastClaimAt: Date.now(),
+        totalClaimed: prev.totalClaimed + actualReceived,
+        xp: next.xp + xpGain,
+      };
+    });
+    if (!isPremature) {
+      triggerToast(`Klaim optimal! Full reward, tanpa penalti. +${xpGain} XP!`);
+    }
 
     if (isPremature) {
       addLog(
@@ -306,11 +377,16 @@ export function App() {
       totalLpLocked: prev.totalLpLocked + (burnedLP * 12.5),
     }));
 
-    triggerToast(`Raid Successful! Cleaned up wet pants and snatched +${formatDYPR(bounty)} DYPR bounty!`);
+    triggerToast(`Raid Successful! Cleaned up wet pants and snatched +${formatDYPR(bounty)} DYPR bounty! +150 XP!`);
     addLog(
       'raid',
-      `Odor leak detected! Raided idle wallet. Snatched ${formatDYPR(bounty)} DYPR bounty, sent ${formatDYPR(recycledToPool)} DYPR to Septic Tank, and burned ${formatDYPR(burnedLP)} DYPR as air freshener.`
+      `Odor leak detected! Raided idle wallet. Snatched ${formatDYPR(bounty)} DYPR bounty, sent ${formatDYPR(recycledToPool)} DYPR to Septic Tank, and burned ${formatDYPR(burnedLP)} DYPR as air freshener. +150 XP.`
     );
+    // Gamification: raid grants +150 XP and advances daily + weekly raid quests.
+    setGame((prev) => {
+      const next = applyQuestProgress(prev, 'raid', 1);
+      return { ...next, totalRaided: prev.totalRaided + bounty, xp: next.xp + 150 };
+    });
   };
 
   // Refresh radar
@@ -343,6 +419,11 @@ export function App() {
 
   // Swap DYPR - USDT
   const handleSwap = (fromToken: 'USDT' | 'DYPR', amount: number, receivedAmount: number) => {
+    // Gamification: advances the daily swap quest (+25 XP on completion).
+    setGame((prev) => {
+      const next = applyQuestProgress(prev, 'swap', 1);
+      return { ...next, totalSwaps: prev.totalSwaps + 1 };
+    });
     if (fromToken === 'USDT') {
       setWalletState((prev) => ({
         ...prev,
@@ -393,8 +474,46 @@ export function App() {
     addLog('connect', 'Nursery reset. All diapers dry and clean.');
   };
 
+  // Daily check-in: +25 XP, streak grows when checking in on consecutive days.
+  const handleCheckIn = () => {
+    const today = todayStr();
+    if (game.lastCheckInDate === today) return;
+    const newStreak = game.lastCheckInDate === yesterdayStr() ? game.streak + 1 : 1;
+    setGame((prev) => {
+      const next = applyQuestProgress(prev, 'checkin', newStreak);
+      return { ...next, streak: newStreak, lastCheckInDate: today, xp: next.xp + 25 };
+    });
+    triggerToast(`Check-in harian! +25 XP. Streak ${newStreak} hari 🔥`);
+    addLog('connect', `Daily check-in! Streak ${newStreak} day(s). +25 XP.`);
+  };
+
+  // "Baca Shitpaper" quest: scroll to the FAQ and record the read (+25 XP on completion).
+  const handleReadShitpaper = () => {
+    document.getElementById('shitpaper-faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setGame((prev) => applyQuestProgress(prev, 'read', 1));
+  };
+
+  // Reset only the gamification progress (XP / streak / quests), not the sim.
+  const handleResetDemo = () => {
+    setGame(resetGamificationState());
+    triggerToast('Demo progress direset! XP, streak & misi mulai dari nol lagi.');
+    addLog('connect', 'Demo gamification progress reset (XP, streak, quests).');
+  };
+
+  const handleCloseOnboarding = () => {
+    setShowOnboarding(false);
+    try {
+      localStorage.setItem('dk_onboarded', '1');
+    } catch {
+      // ignore
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[linear-gradient(135deg,#4A72FF_0%,#2948C9_50%,#1A2E8B_100%)] text-slate-800 font-sans selection:bg-pink-200 selection:text-slate-900 relative overflow-hidden pb-12">
+    <div className="min-h-screen bg-[linear-gradient(135deg,#4A72FF_0%,#2948C9_50%,#1A2E8B_100%)] text-slate-800 font-sans selection:bg-pink-200 selection:text-slate-900 relative pb-28 md:pb-12">
+
+      {/* Sandbox / Demo banner — always visible at the top */}
+      <SandboxBanner />
       
       {/* Dynamic Animated Glowing Orbs (Atmospheric VFX) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
@@ -504,9 +623,17 @@ export function App() {
           </div>
         </header>
 
-        {/* Global Live Toast Message - Neubrutalist style */}
+        {/* Gamification bar (sticky): level + XP + streak + check-in + section nav */}
+        <GamificationBar
+          game={game}
+          onCheckIn={handleCheckIn}
+          onOpenOnboarding={() => setShowOnboarding(true)}
+          onResetDemo={handleResetDemo}
+        />
+
+        {/* Global Live Toast Message - Neubrutalist style (bottom on mobile so it never covers the header) */}
         {toastMessage && (
-          <div className="fixed top-6 right-6 z-50 bg-white/95 border-3 border-white text-slate-800 text-xs py-4 px-6 rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.08)] flex items-center gap-3 animate-slideIn ring-4 ring-pink-100">
+          <div className="fixed bottom-24 right-4 left-4 sm:left-auto sm:bottom-auto sm:top-6 sm:right-6 z-50 bg-white/95 border-3 border-white text-slate-800 text-xs py-4 px-6 rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.08)] flex items-center gap-3 animate-slideIn ring-4 ring-pink-100">
             <div className="w-3.5 h-3.5 rounded-full bg-[#FF2A85] border-2 border-white animate-ping" />
             <span className="font-sans font-black">{toastMessage}</span>
           </div>
@@ -522,6 +649,9 @@ export function App() {
                 </h3>
                 <p className="text-xs md:text-sm text-slate-600 mt-2 leading-relaxed">
                   Choose your favorite baby provider to connect your smelly diaper sensors to the Diapers Kilo Smart Septic Tank.
+                </p>
+                <p className="text-[11px] font-black text-amber-700 bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-full inline-block mt-2">
+                  🧪 Demo — simulasi, bukan wallet sungguhan
                 </p>
               </div>
               
@@ -547,6 +677,9 @@ export function App() {
             </div>
           </div>
         )}
+
+        {/* First-visit onboarding: "Cara main 3 langkah" */}
+        <OnboardingModal open={showOnboarding} onClose={handleCloseOnboarding} />
 
         {/* 0% Tax Zero Slippage Promo Banner */}
         <div className="relative p-6 rounded-[32px] bg-[#FFE066] border-4 border-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0_8px_25px_rgba(0,0,0,0.04),inset_0_4px_6px_rgba(255,255,255,0.7)]">
@@ -638,6 +771,7 @@ export function App() {
         <ClaimDashboard
           walletState={walletState}
           shitpoolBalance={protocolState.shitpoolBalance}
+          lastClaimAt={game.lastClaimAt}
           onClaimRewards={handleClaimRewards}
           onClaimLegacyBoost={handleClaimLegacyBoost}
           onConnectWallet={() => setShowWalletModal(true)}
@@ -658,7 +792,20 @@ export function App() {
           onRaid={handleRaid}
           onRefreshRadar={handleRefreshRadar}
           onConnectWallet={() => setShowWalletModal(true)}
+          onNotify={triggerToast}
         />
+
+        {/* Gamification: daily/weekly quests + leaderboard */}
+        <QuestList
+          game={game}
+          onGoToClaim={() => document.getElementById('claim-dashboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onGoToFuel={() => document.getElementById('usdt-fueler-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          onGoToRaid={() => document.getElementById('ecosystem-actions')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onGoToSwap={() => document.getElementById('swap-card-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          onReadShitpaper={handleReadShitpaper}
+        />
+
+        <Leaderboard game={game} />
 
         {/* Real-time Block-Explorer Activity Ledger - Claymorphic Purple Card */}
         <div className="clay-card-purple p-6 md:p-8 relative overflow-hidden" id="onchain-logger">
@@ -764,7 +911,9 @@ export function App() {
         </div>
 
         {/* Interactive Shitpaper & Accordion FAQ */}
-        <ShitpaperFAQ />
+        <div id="shitpaper-faq">
+          <ShitpaperFAQ />
+        </div>
 
         {/* Footer */}
         <footer className="pt-8 border-t-2 border-white/20 text-center text-xs text-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">

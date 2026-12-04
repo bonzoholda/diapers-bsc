@@ -135,6 +135,9 @@ export const SwapCard: React.FC<SwapCardProps> = ({
             <TrendingUp className="w-3.5 h-3.5 text-pink-500" />
             1 DYPR = ${ratePerDypr.toFixed(8)} USDT
           </span>
+          <span className="text-[9px] font-bold text-amber-600 mt-1 leading-none">
+            Harga simulasi — bukan harga pasar nyata
+          </span>
         </div>
       </div>
 

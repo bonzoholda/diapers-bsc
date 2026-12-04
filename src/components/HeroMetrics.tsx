@@ -329,7 +329,8 @@ export const HeroMetrics: React.FC<HeroMetricsProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 my-8" id="hero-metrics-container">
+    <div className="my-8" id="hero-metrics-container">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
       {metrics.map((item) => {
         const IconComponent = item.renderIcon;
         return (
@@ -345,6 +346,9 @@ export const HeroMetrics: React.FC<HeroMetricsProps> = ({
             <div className="flex flex-col gap-2 items-center text-center relative z-10">
               <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full border border-white/60 shadow-sm ${item.badgeBg}`}>
                 {item.label}
+              </span>
+              <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full border border-white shadow-sm">
+                Demo
               </span>
               <div className="my-2">
                 <IconComponent />
@@ -373,6 +377,10 @@ export const HeroMetrics: React.FC<HeroMetricsProps> = ({
           </div>
         );
       })}
+      </div>
+      <p className="text-center text-[11px] font-bold text-white/80 mt-4">
+        Angka contoh (simulasi) — TVL &amp; harga belum terverifikasi on-chain. Smart contract belum live.
+      </p>
     </div>
   );
 };

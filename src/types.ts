@@ -26,6 +26,40 @@ export interface RaidTarget {
   status: 'active' | 'raided';
 }
 
+/** Progress of one quest within a single period (day or week). */
+export interface QuestProgress {
+  count: number;
+  /** Period key: YYYY-MM-DD for daily quests, week-start date for weekly. */
+  period: string;
+  done: boolean;
+  xpGranted: boolean;
+}
+
+/** Gamification state — local/demo only, persisted in localStorage. */
+export interface GamificationState {
+  xp: number;
+  streak: number;
+  /** YYYY-MM-DD of the last daily check-in, or null. */
+  lastCheckInDate: string | null;
+  /** Timestamp (ms) of the last claim; drives the 24h claim timer. */
+  lastClaimAt: number | null;
+  totalClaimed: number;
+  totalRaided: number;
+  totalFueled: number;
+  totalSwaps: number;
+  ogVerified: boolean;
+  quests: Record<string, QuestProgress>;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  name: string;
+  level: string;
+  xp: number;
+  claimed: number;
+  raids: number;
+}
+
 export interface FAQItem {
   id: string;
   category: 'general' | 'mechanics' | 'security' | 'fueler';

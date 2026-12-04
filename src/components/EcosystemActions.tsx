@@ -77,6 +77,8 @@ interface EcosystemActionsProps {
   onRaid: (targetId: string, rewardAmount: number) => void;
   onRefreshRadar: () => void;
   onConnectWallet: () => void;
+  /** Show a toast instead of a native alert(). */
+  onNotify: (msg: string) => void;
 }
 
 export const EcosystemActions: React.FC<EcosystemActionsProps> = ({
@@ -86,6 +88,7 @@ export const EcosystemActions: React.FC<EcosystemActionsProps> = ({
   onRaid,
   onRefreshRadar,
   onConnectWallet,
+  onNotify,
 }) => {
   const [usdtInput, setUsdtInput] = useState<string>('25');
   const [fuelingLoading, setFuelingLoading] = useState<boolean>(false);
@@ -107,12 +110,12 @@ export const EcosystemActions: React.FC<EcosystemActionsProps> = ({
 
     const amount = parseFloat(usdtInput);
     if (isNaN(amount) || amount < 1) {
-      alert('Minimum fuel amount is 1 USDT!');
+      onNotify('Minimum fuel amount is 1 USDT!');
       return;
     }
 
     if (amount > walletState.usdtBalance) {
-      alert(`Insufficient USDT balance! Your balance is $${walletState.usdtBalance.toFixed(2)} USDT.`);
+      onNotify(`Insufficient USDT balance! Your balance is $${walletState.usdtBalance.toFixed(2)} USDT.`);
       return;
     }
 
@@ -336,6 +339,9 @@ export const EcosystemActions: React.FC<EcosystemActionsProps> = ({
           </div>
           <p className="text-xs md:text-sm text-slate-700 leading-relaxed font-semibold">
             Toddlers who leave their dirty diapers unclaimed for over <strong className="text-purple-600 font-bold">48 hours</strong> start smelling terrible! Run a Diaper Raid on them to steal a <strong className="text-[#FF2A85] font-bold">20% Raider Bounty</strong>. 70% splatters back into the Septic Tank, and 10% is burned.
+          </p>
+          <p className="text-[10px] font-bold text-slate-500 -mt-3">
+            Target contoh (Demo) — alamat &amp; reward simulasi, bukan wallet nyata.
           </p>
 
           {/* Radar Grid targets - Puffy toy slot cards */}

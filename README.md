@@ -50,3 +50,40 @@ ShitPool       : 0x... [To be updated after deployment]
 PancakeRouter  : 0x10ED43C718714eb63d5aA57B78B54704E256024E (BSC Mainnet)
 Dead Address   : 0x000000000000000000000000000000000000dEaD
 ```
+
+---
+
+## 🧪 Sandbox / Demo — Current Status
+
+> **This dapp is a sandbox/demo.** All numbers, wallet balances, TVL, prices, raid
+> targets and leaderboard entries are **simulated in the browser** — no real money
+> moves, no wallet is actually connected, and no transaction is sent on-chain.
+> The UI says so everywhere it matters (top banner, `DEMO` badges, price labels).
+
+**Smart contract status: NOT STARTED.** `DYPR.sol` and `ShitPool.sol` do not exist yet;
+contract addresses above are still `0x...` placeholders. No on-chain wiring is in
+this repo — when the contracts ship, the mock state in `src/App.tsx` gets replaced
+by real reads/writes.
+
+### 🎮 Gamification (demo, localStorage)
+
+* **XP & Levels:** Bayi Baru (0 XP) → Toddler (100) → Smelly OG (300) → Diaper Legend (600) → Septic Royalty (1000).
+* **Daily check-in:** +25 XP, consecutive-day streak (flame counter in the top bar).
+* **XP per action:** optimal claim +100, early claim +40, raid +150, fuel +50 per tier (max +200), OG verify +200, swap quest +25, read-Shitpaper quest +25.
+* **Quests:** 5 daily (claim, fuel 1 USDT, raid 1 wallet, 1 swap, read Shitpaper) + 3 weekly (fuel ≥20 USDT, raid 3x, 7-day streak). Daily quests reset at 00:00, weekly every Monday.
+* **Leaderboard:** mock data, clearly labelled "Demo — data contoh", plus your own demo row.
+* **24h claim timer:** derived from the last claim time (`lastClaimAt`, localStorage) — it survives reloads. The first visit seeds it so the demo starts with ~18h 42m left (premature claim = 30% penalty, as in the FAQ).
+* **Onboarding:** first visit shows "Cara main 3 langkah" (reopenable via the `?` button in the top bar).
+
+### 🚀 Run Locally
+
+```bash
+bun install     # or: npm install
+bun run dev     # dev server at http://localhost:3000
+bun run build   # production build -> dist/
+bun run lint    # tsc --noEmit
+```
+
+No environment variables are needed for the demo build (`.env.example` only holds
+placeholders). Fonts: Fredoka + Nunito (Google Fonts).
+

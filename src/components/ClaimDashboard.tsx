@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Clock, AlertCircle, TrendingUp, CheckCircle, Flame, Star, Coins } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { WalletState, formatDYPR, getFuelMultiplier } from '../types';
+import { CLAIM_COOLDOWN_MS } from '../data/gamificationData';
 
 interface ClaimDashboardProps {
   walletState: WalletState;
   shitpoolBalance: number;
+  /** Timestamp (ms) of the last claim — drives the 24h claim timer. */
+  lastClaimAt: number | null;
   onClaimRewards: (amount: number, earlyClaim: boolean) => void;
   onClaimLegacyBoost: () => void;
   onConnectWallet: () => void;
@@ -183,44 +186,38 @@ const MadPoopIcon = () => (
 export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
   walletState,
   shitpoolBalance,
+  lastClaimAt,
   onClaimRewards,
   onClaimLegacyBoost,
   onConnectWallet,
 }) => {
   const [holding, setHolding] = useState<number>(1200); // Default 1.2K $DYPR holding
-  const [timerString, setTimerString] = useState<string>('18h : 42m : 10s');
   const [showPenaltyConfirm, setShowPenaltyConfirm] = useState<boolean>(false);
   const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
+  const [claimNotice, setClaimNotice] = useState<string | null>(null);
 
-  // Parse time remaining from timerString to calculate dynamic progress bar
-  const matchHours = timerString.match(/(\d+)\s*h/);
-  const hoursRemaining = matchHours ? parseInt(matchHours[1]) : 18;
-  const fullnessPercent = Math.min(100, Math.max(5, Math.round(((24 - hoursRemaining) / 24) * 100)));
-
-  // Generate dynamic timer countdown loop
+  // 24h claim timer, derived from the last claim time (persisted via the
+  // gamification state in localStorage) — survives reloads, unlike the old
+  // hardcoded 18h 42m countdown.
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    let hrs = 18;
-    let mins = 42;
-    let secs = 10;
-
-    const interval = setInterval(() => {
-      secs--;
-      if (secs < 0) {
-        secs = 59;
-        mins--;
-        if (mins < 0) {
-          mins = 59;
-          hrs--;
-          if (hrs < 0) {
-            hrs = 23;
-          }
-        }
-      }
-      setTimerString(`${hrs}h : ${mins}m : ${secs}s`);
-    }, 1000);
-
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, []);
+
+  const remainingMs =
+    lastClaimAt == null ? 0 : Math.max(0, lastClaimAt + CLAIM_COOLDOWN_MS - now);
+  const hoursRemaining = Math.floor(remainingMs / 3600000);
+  const minutesRemaining = Math.floor((remainingMs % 3600000) / 60000);
+  const secondsRemaining = Math.floor((remainingMs % 60000) / 1000);
+  const timerString = `${hoursRemaining}h : ${minutesRemaining}m : ${secondsRemaining}s`;
+  const isClaimReady = remainingMs <= 0;
+
+  // Diaper fullness grows as the 24h incubation completes.
+  const fullnessPercent = Math.min(
+    100,
+    Math.max(5, Math.round(((24 - (hoursRemaining + minutesRemaining / 60)) / 24) * 100)),
+  );
 
   // Determine multiplier factors based on user states
   const legacyMultiplier = walletState.isLegacyHolder ? 1.25 : 1.0;
@@ -282,12 +279,17 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
     }
 
     if (walletState.pendingRewards <= 0) {
-      alert('You have no claimable rewards right now! Earn rewards by holding $DYPR or raiding.');
+      setClaimNotice('You have no claimable rewards right now! Earn rewards by holding $DYPR or raiding.');
+      setTimeout(() => setClaimNotice(null), 6000);
       return;
     }
 
-    // Since timer hasn't hit zero, it is a premature claim
-    setShowPenaltyConfirm(true);
+    // Optimal claim when the 24h timer hit zero; otherwise it is premature (-30%).
+    if (isClaimReady) {
+      executeClaim(false);
+    } else {
+      setShowPenaltyConfirm(true);
+    }
   };
 
   const executeClaim = (early: boolean) => {
@@ -441,6 +443,9 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
                 <span className="font-mono font-black">{finalSharePercent.toFixed(2)}%</span>
               </span>
             </div>
+            <p className="text-[10px] font-bold text-slate-500">
+              Proyeksi simulasi — angka contoh, bukan hasil nyata.
+            </p>
             
             <div className="h-36 w-full bg-white p-3 rounded-3xl border-3 border-white/60 shadow-[inset_0_4px_8px_rgba(0,0,0,0.05)]">
               <ResponsiveContainer width="100%" height="100%">
@@ -552,8 +557,8 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
               </div>
             </div>
 
-            {/* Status tags: pulsing Neon Green or warning Amber */}
-            {walletState.connected && walletState.pendingRewards > 0 ? (
+            {/* Status tags: pulsing Neon Green when the 24h timer hit zero, warning Amber while incubating */}
+            {walletState.connected && walletState.pendingRewards > 0 && isClaimReady ? (
               <span className="text-[10px] bg-gradient-to-r from-emerald-400 to-teal-400 border-2 border-white text-white px-3 py-1 rounded-full font-black uppercase tracking-widest animate-pulse shadow-sm">
                 🟢 DRAIN READY
               </span>
@@ -623,6 +628,17 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
                 <span>{timerString}</span>
               </div>
             </div>
+
+            {/* Explicit claim status: when the optimal claim is available vs. early-claim penalty */}
+            {isClaimReady ? (
+              <p className="text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-2xl">
+                ✅ Klaim optimal tersedia — tanpa penalti!
+              </p>
+            ) : (
+              <p className="text-[11px] font-black text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-2xl">
+                Klaim optimal dalam {hoursRemaining}j {minutesRemaining}m — klaim sekarang kena penalti 30%.
+              </p>
+            )}
 
             {/* Custom Fullness Candy-Bar Progress Meter */}
             <div className="space-y-1.5">
@@ -697,6 +713,13 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
             </div>
           )}
 
+          {claimNotice && (
+            <div className="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl text-xs text-amber-800 leading-normal font-semibold animate-fadeIn flex items-start gap-2 shadow-sm">
+              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <span>{claimNotice}</span>
+            </div>
+          )}
+
           {claimSuccessMessage && (
             <div className="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-xs text-emerald-800 leading-normal font-semibold animate-fadeIn flex items-start gap-2 shadow-sm">
               <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
@@ -720,7 +743,7 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
                 ? walletState.pendingRewards > 0
                   ? (
                     <>
-                      <span>DRAIN DIAPER YIELD</span>
+                      <span>{isClaimReady ? 'DRAIN DIAPER YIELD' : 'DRAIN EARLY (-30%)'}</span>
                       <span className="text-lg leading-none group-hover:animate-wiggle">🚰</span>
                     </>
                   )

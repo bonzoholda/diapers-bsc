@@ -461,3 +461,29 @@ body {
   animation: float-slow 3s ease-in-out infinite;
 }
 
+/* --- GAMIFICATION: XP PROGRESS BAR --- */
+
+@keyframes xp-shimmer {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.xp-progress {
+  background: linear-gradient(90deg, #FF4081, #FFD633, #4ADE80, #FF4081);
+  background-size: 200% 100%;
+  animation: xp-shimmer 3s linear infinite;
+}
+
+/* --- ACCESSIBILITY: respect prefers-reduced-motion --- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
