@@ -1,0 +1,20 @@
+# DiapersKILO (DYPR)
+
+> DiapersKILO is a gamified Memecoin and DeFi-parody protocol deployed on the BNB Smart Chain (BSC). It introduces a unique dynamic shared emission model with holding rewards and reward-raiding mechanics.
+
+## Core Features
+- **Swap**: Direct trading and liquidity interaction for DYPR tokens.
+- **Hold & Claim**: Holders passively accumulate rewards generated from the token's distribution mechanism.
+- **Reward Raiding**: Gamified mechanic allowing active users to raid unclaimed rewards from inactive/eligible liquidity holders.
+
+## Tokenomics
+- **Token Ticker**: DYPR
+- **Blockchain**: BNB Smart Chain (BSC)
+- **Max Supply**: 100,000 DYPR (Fixed supply, no minting function)
+- **LP Allocation**: 10% locked in Liquidity Pool
+- **ShitPool Allocation**: 90% allocated to the ShitPool contract for dynamic shared emission rewards to holders
+
+## Key Resources
+- **App URL**: https://diaperskilo.netlify.app
+- **GitHub Repository**: https://github.com/bonzoholda/diapers-bsc
+- **Full LLM Documentation**: https://diaperskilo.netlify.app/llms-full.txt
