@@ -336,7 +336,7 @@ export const ClaimDashboard: React.FC<ClaimDashboardProps> = ({
     : 10;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-10" id="claim-dashboard">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-10 scroll-mt-40" id="claim-dashboard">
       
       {/* Estimator & Recharts Projection (Left 7 Cols) - Claymorphic Peach Card */}
       <div className="lg:col-span-7 clay-card-peach p-6 md:p-8 flex flex-col justify-between relative overflow-hidden">

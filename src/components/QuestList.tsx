@@ -148,7 +148,7 @@ export const QuestList: React.FC<QuestListProps> = ({
   const weeklyDone = weekly.filter((q) => game.quests[q.id]?.done).length;
 
   return (
-    <div className="clay-card-cream p-6 md:p-8 relative overflow-hidden" id="quest-list">
+    <div className="clay-card-cream p-6 md:p-8 relative overflow-hidden scroll-mt-40" id="quest-list">
       <div className="absolute top-1 left-4 right-4 h-3 bg-white/40 rounded-full" />
 
       <div className="flex items-center justify-between gap-3 flex-wrap relative z-10">

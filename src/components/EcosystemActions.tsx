@@ -166,10 +166,10 @@ export const EcosystemActions: React.FC<EcosystemActionsProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10" id="ecosystem-actions">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10 scroll-mt-40" id="ecosystem-actions">
       
       {/* USDT Fueling Vault - Claymorphic Cream Card */}
-      <div id="usdt-fueler-card" className="clay-card-cream p-6 md:p-8 flex flex-col justify-between relative overflow-hidden group hover:scale-[1.02] active:scale-[0.99] transition-all duration-300">
+      <div id="usdt-fueler-card" className="clay-card-cream p-6 md:p-8 flex flex-col justify-between relative overflow-hidden group hover:scale-[1.02] active:scale-[0.99] transition-all duration-300 scroll-mt-40">
         
         {/* Soft cartoon clouds background decorations */}
         <div className="absolute top-4 right-4 w-12 h-6 bg-white/70 rounded-full blur-[2px] opacity-70 animate-float-slow" />

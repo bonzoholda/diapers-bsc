@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Wallet, Droplets, Fuel, Zap } from 'lucide-react';
 
 interface OnboardingModalProps {
@@ -27,32 +27,68 @@ const STEPS = [
 /**
  * First-visit onboarding: "Cara main 3 langkah". Shown once (localStorage
  * `dk_onboarded`), reopenable from the "Cara main" button in the gamification bar.
+ *
+ * Layout fix (4 Des 2026): the card used to be taller than short viewports,
+ * so the title + close button were cut off and unreachable. Now the card is
+ * capped at 90dvh with an internally scrolling body, a sticky header (title +
+ * close button always visible) and a sticky footer ("Mulai Main" always
+ * reachable). Every dismiss path (Tutup, "Mulai Main", backdrop click,
+ * Escape) funnels through onClose, which persists the `dk_onboarded` flag in
+ * App — so the modal never reappears in the same browser.
  */
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ open, onClose }) => {
+  // Escape-to-close + body scroll lock while open. Hooks run before the
+  // early return below so the Rules of Hooks stay intact.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
-      <div className="bg-[#FFFDF5] border-4 border-white p-6 md:p-8 rounded-[36px] max-w-md w-full shadow-[0_15px_40px_rgba(0,0,0,0.15)] relative animate-scaleIn space-y-5">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white border-2 border-slate-200 text-slate-500 hover:text-rose-600 transition-all cursor-pointer"
-          aria-label="Tutup"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        <div>
-          <h3 className="text-2xl font-black text-slate-800 [text-shadow:1.5px_1.5px_0px_white]">
-            Cara Main 🍼
-          </h3>
-          <p className="text-xs md:text-sm text-slate-600 mt-2 leading-relaxed">
-            Tiga langkah, langsung bisa main. Semua di halaman ini simulasi — ini
-            Sandbox / Demo, bukan uang sungguhan.
-          </p>
+    <div
+      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60]"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cara main"
+    >
+      <div
+        className="bg-[#FFFDF5] border-4 border-white rounded-[36px] max-w-md w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.15)] animate-scaleIn"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Sticky header: title + close button always visible */}
+        <div className="flex-none flex items-start justify-between gap-3 px-6 pt-6 md:px-8 md:pt-8">
+          <div>
+            <h3 className="text-2xl font-black text-slate-800 [text-shadow:1.5px_1.5px_0px_white]">
+              Cara Main 🍼
+            </h3>
+            <p className="text-xs md:text-sm text-slate-600 mt-2 leading-relaxed">
+              Tiga langkah, langsung bisa main. Semua di halaman ini simulasi — ini
+              Sandbox / Demo, bukan uang sungguhan.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 p-2 rounded-full bg-white border-2 border-slate-200 text-slate-500 hover:text-rose-600 transition-all cursor-pointer"
+            aria-label="Tutup"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <div className="space-y-3">
+        {/* Scrollable body */}
+        <div className="flex-1 overflow-y-auto px-6 md:px-8 py-5 space-y-3">
           {STEPS.map((step) => (
             <div
               key={step.title}
@@ -69,22 +105,25 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ open, onClose 
               </div>
             </div>
           ))}
+
+          <div className="bg-amber-50 border-2 border-amber-200 p-3.5 rounded-2xl text-xs text-amber-900 font-semibold leading-relaxed flex items-start gap-2">
+            <Zap className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>
+              Jangan lupa check-in harian di bar atas (+25 XP) dan kerjakan misi buat
+              naik level dari Bayi Baru sampai Septic Royalty!
+            </span>
+          </div>
         </div>
 
-        <div className="bg-amber-50 border-2 border-amber-200 p-3.5 rounded-2xl text-xs text-amber-900 font-semibold leading-relaxed flex items-start gap-2">
-          <Zap className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-          <span>
-            Jangan lupa check-in harian di bar atas (+25 XP) dan kerjakan misi buat
-            naik level dari Bayi Baru sampai Septic Royalty!
-          </span>
+        {/* Sticky footer: primary action always reachable */}
+        <div className="flex-none px-6 pb-6 md:px-8 md:pb-8">
+          <button
+            onClick={onClose}
+            className="w-full py-3.5 candy-btn-pink text-xs font-black cursor-pointer"
+          >
+            Mulai Main 🚰
+          </button>
         </div>
-
-        <button
-          onClick={onClose}
-          className="w-full py-3.5 candy-btn-pink text-xs font-black cursor-pointer"
-        >
-          Mulai Main 🚰
-        </button>
       </div>
     </div>
   );

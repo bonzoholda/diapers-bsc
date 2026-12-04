@@ -107,7 +107,7 @@ export const SwapCard: React.FC<SwapCardProps> = ({
   );
 
   return (
-    <div className="clay-card-blue p-6 md:p-8 space-y-6 relative overflow-hidden group hover:scale-[1.01] active:scale-[0.99] transition-all duration-300" id="swap-card-section">
+    <div className="clay-card-blue p-6 md:p-8 space-y-6 relative overflow-hidden group hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 scroll-mt-40" id="swap-card-section">
       
       {/* Glossy top reflection */}
       <div className="absolute top-1 left-4 right-4 h-3 bg-white/40 rounded-full" />

@@ -808,7 +808,7 @@ export function App() {
         <Leaderboard game={game} />
 
         {/* Real-time Block-Explorer Activity Ledger - Claymorphic Purple Card */}
-        <div className="clay-card-purple p-6 md:p-8 relative overflow-hidden" id="onchain-logger">
+        <div className="clay-card-purple p-6 md:p-8 relative overflow-hidden scroll-mt-40" id="onchain-logger">
           
           {/* Glossy top reflection */}
           <div className="absolute top-1 left-4 right-4 h-3 bg-white/40 rounded-full pointer-events-none" />
@@ -911,7 +911,7 @@ export function App() {
         </div>
 
         {/* Interactive Shitpaper & Accordion FAQ */}
-        <div id="shitpaper-faq">
+        <div id="shitpaper-faq" className="scroll-mt-40">
           <ShitpaperFAQ />
         </div>
 
